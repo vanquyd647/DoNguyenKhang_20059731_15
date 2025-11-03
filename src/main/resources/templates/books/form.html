@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${action} + ' Book - NVC Bookstore'">Add Book - NVC Bookstore</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+        }
+        footer {
+            background-color: #f8f9fa;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+        .form-card {
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .form-card .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/books">
+                <i class="bi bi-book"></i> NVC Bookstore
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/books">
+                            <i class="bi bi-list"></i> All Books
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" href="/books/new">
+                            <i class="bi bi-plus-circle"></i> Add Book
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="navbar-text text-white me-3">
+                            <i class="bi bi-person-circle"></i>
+                            <span sec:authentication="name">User</span>
+                            <span sec:authorize="hasRole('ADMIN')" class="badge bg-danger ms-1">ADMIN</span>
+                            <span sec:authorize="hasRole('BOOKSELLER')" class="badge bg-success ms-1">BOOKSELLER</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="card form-card">
+                        <div class="card-header">
+                            <h3 class="mb-0">
+                                <i class="bi" th:classappend="${action == 'Add'} ? 'bi-plus-circle' : 'bi-pencil'"></i>
+                                <span th:text="${action} + ' Book'">Add Book</span>
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form th:action="${action == 'Add'} ? @{/books/new} : @{/books/edit/{id}(id=${book.id})}"
+                                  th:object="${book}" method="post">
+
+                                <div class="mb-3">
+                                    <label for="title" class="form-label">
+                                        <i class="bi bi-book"></i> Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="title"
+                                           th:field="*{title}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="author" class="form-label">
+                                        <i class="bi bi-person"></i> Author <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="author"
+                                           th:field="*{author}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="publisher" class="form-label">
+                                        <i class="bi bi-building"></i> Publisher <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="publisher"
+                                           th:field="*{publisher}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="quantity" class="form-label">
+                                        <i class="bi bi-box"></i> Quantity <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" class="form-control" id="quantity"
+                                           th:field="*{quantity}" min="0" required>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-check-circle"></i>
+                                        <span th:text="${action == 'Add'} ? 'Add Book' : 'Update Book'">Save</span>
+                                    </button>
+                                    <a th:href="@{/books}" class="btn btn-secondary">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center text-muted">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 NVC Bookstore. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
